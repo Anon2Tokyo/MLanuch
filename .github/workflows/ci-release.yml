@@ -1,0 +1,57 @@
+name: CI & Build MLanuch
+
+on:
+  push:
+    branches: ["main"]
+    tags: ["v*"]
+  pull_request:
+    branches: ["main"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build-and-test:
+    runs-on: windows-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Rust stable toolchain
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          components: clippy
+
+      - name: Cache Cargo dependencies
+        uses: Swatinem/rust-cache@v2
+
+      - name: Run unit tests
+        run: cargo test --verbose
+
+      - name: Run Clippy lints
+        run: cargo clippy --all-targets -- -D warnings
+
+      - name: Build optimized release exe
+        run: cargo build --release
+
+      - name: Check binary size
+        shell: pwsh
+        run: |
+          $f = Get-Item "target\release\MLanuch.exe"
+          Write-Host ("MLanuch.exe size: {0:N2} KB ({1:N2} MB)" -f ($f.Length / 1KB), ($f.Length / 1MB))
+
+      - name: Upload MLanuch.exe artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: MLanuch-windows-x64
+          path: target/release/MLanuch.exe
+          if-no-files-found: error
+
+      - name: Create GitHub Release on tag
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: target/release/MLanuch.exe
+          generate_release_notes: true
