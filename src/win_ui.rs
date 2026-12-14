@@ -323,7 +323,7 @@ pub fn run() {
         SendMessageW(edit_hwnd, WM_SETFONT, (*state_ptr).font_input as WPARAM, 1);
 
         // Subclass EDIT to capture Enter / Esc / Up / Down
-        let prev = SetWindowLongPtrW(edit_hwnd, GWLP_WNDPROC, edit_proc as usize as isize);
+        let prev = SetWindowLongPtrW(edit_hwnd, GWLP_WNDPROC, edit_proc as *const () as usize as isize);
         (*state_ptr).orig_edit_proc = Some(std::mem::transmute::<isize, WndProcFn>(prev));
         SetWindowLongPtrW(edit_hwnd, GWLP_USERDATA, state_ptr as isize);
 
@@ -643,7 +643,7 @@ unsafe fn paint_window(hwnd: HWND, state: &AppState) {
                     COL_HOVER_BG
                 };
                 let brush = CreateSolidBrush(col);
-                let pen = CreatePen(PS_SOLID as i32, 1, col);
+                let pen = CreatePen(PS_SOLID, 1, col);
                 let old_b = SelectObject(mem_dc, brush as _);
                 let old_p = SelectObject(mem_dc, pen as _);
                 RoundRect(
@@ -669,7 +669,7 @@ unsafe fn paint_window(hwnd: HWND, state: &AppState) {
                 EntryKind::Calc => COL_BADGE_CALC,
             };
             let badge_brush = CreateSolidBrush(badge_col);
-            let badge_pen = CreatePen(PS_SOLID as i32, 1, badge_col);
+            let badge_pen = CreatePen(PS_SOLID, 1, badge_col);
             let old_b = SelectObject(mem_dc, badge_brush as _);
             let old_p = SelectObject(mem_dc, badge_pen as _);
             RoundRect(mem_dc, 18, top + 14, 60, top + 34, 8, 8);

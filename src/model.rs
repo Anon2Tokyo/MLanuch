@@ -39,7 +39,6 @@ pub struct Entry {
     pub id: String,
     pub title: String,
     pub subtitle: String,
-    pub keywords: String,
     pub kind: EntryKind,
     pub target: LaunchTarget,
     /// Precomputed lowercase search haystack fields for zero-allocation matching
@@ -69,7 +68,6 @@ impl Entry {
             id: id.into(),
             title,
             subtitle: subtitle.into(),
-            keywords,
             kind,
             target,
             title_lower,
